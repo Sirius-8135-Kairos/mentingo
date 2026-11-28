@@ -10,6 +10,10 @@ COPY . .
 RUN turbo prune web --docker
 
 FROM base AS builder
+# El build de Remix/Vite supera el heap por defecto (~2 GB) y muere con
+# "Ineffective mark-compacts near heap limit". Configurable por build arg.
+ARG NODE_OPTIONS="--max-old-space-size=4096"
+ENV NODE_OPTIONS=${NODE_OPTIONS}
 COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
