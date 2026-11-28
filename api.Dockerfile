@@ -10,6 +10,10 @@ COPY . .
 RUN turbo prune api --docker
 
 FROM base AS builder
+# tsc (nest build) se pasa del heap por defecto (~2 GB) en monorepos grandes.
+# Configurable desde el build (Dokploy > Build Args) sin tocar la imagen.
+ARG NODE_OPTIONS="--max-old-space-size=4096"
+ENV NODE_OPTIONS=${NODE_OPTIONS}
 COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
